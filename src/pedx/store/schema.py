@@ -43,7 +43,7 @@ class Schema:
     doc: str = ""
 
 
-PED_SITES = Schema("ped_sites", "1.0", [
+PED_SITES = Schema("ped_sites", "1.1", [
     Col("site_id", "str", nullable=False, unique=True, doc="PEDDB-<id> | BKL-<no> | SCC-<n> | C-<n>"),
     Col("name", "str", nullable=False),
     Col("city", "str"),
@@ -61,6 +61,12 @@ PED_SITES = Schema("ped_sites", "1.0", [
     Col("in_core16", "bool", nullable=False),
     Col("sources", "str", nullable=False, doc="semicolon list of source records"),
     Col("url", "str"),
+    Col("declared_ped", "bool", nullable=False, doc="a reference source declares a PED ambition"),
+    Col("source_families", "str", nullable=False, doc="DB (PED Database) + JPI (Booklet 2020 / Bossi 2020) + A83 (IEA EBC Annex 83)"),
+    Col("n_source_families", "int", nullable=False, lo=0, hi=3),
+    Col("scope", "str", nullable=False, allowed=("ped_uygulama", "ped_plan", "ped_asama_bilinmiyor", "towards_ped", "ped_lab", "benzer_pedsiz")),
+    Col("selection", "str", nullable=False, allowed=("dogrulama_cekirdek", "dogrulama_genis", "karsilastirma", "disarida")),
+    Col("selection_reason", "str", nullable=False),
 ], min_coverage={"lat": 0.85}, doc="Unified global PED inventory (booklet + database + core 16 + class C)")
 
 BUILDINGS = Schema("buildings", "1.0", [

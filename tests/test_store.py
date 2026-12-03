@@ -17,7 +17,9 @@ def _sites(**kw):
     base = dict(site_id=["A1", "A2"], name=["a", "b"], city=["x", "y"], country=["NL", "SE"], lat=[52.0, 59.0], lon=[4.9, 18.0],
                 coord_src=["database", "osm_site"], ped_class=["A", "Lab"], phase=["planning", "operation"], structure=["new", "unknown"],
                 area_ha=[4.0, np.nan], boundary_type=["Geographic", None], financing=[None, None], ownership_land=[None, None],
-                in_core16=[True, False], sources=["s1", "s2"], url=[None, None])
+                in_core16=[True, False], sources=["s1", "s2"], url=[None, None], declared_ped=[True, False],
+                source_families=["DB+JPI", "DB"], n_source_families=[2, 1], scope=["ped_uygulama", "ped_lab"],
+                selection=["dogrulama_cekirdek", "disarida"], selection_reason=["r", "r"])
     base.update(kw)
     return pd.DataFrame(base)
 

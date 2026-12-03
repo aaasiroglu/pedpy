@@ -2,12 +2,12 @@
  "inventory/ped_sites": {
   "file": "data/inventory/ped_sites.csv",
   "schema": "ped_sites",
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "rows": 155,
-  "sha256": "41c06a179344e4db8b63a9cab922454c1c00246972b38d68d3ab7cb6fcb2d5ed",
-  "bytes": 52036,
-  "created_utc": "2026-11-28T08:21:00Z",
-  "code": "592416c",
+  "sha256": "3c1d7ea2e0eac9787cafb1e15b73a59d8844cd40000b060439884773e27b8420",
+  "bytes": 65165,
+  "created_utc": "2026-12-03T19:45:44Z",
+  "code": "5c36f4a+dirty",
   "inputs": [
    {
     "source": "ped_database",
@@ -17,7 +17,12 @@
    {
     "source": "ped_booklet_2020",
     "file": "data/inventory/ped_booklet_2020.csv",
-    "licence": "JPI Urban Europe publication"
+    "licence": "JPI Urban Europe publication; analysed in Bossi et al. 2020, Energies 13:6083"
+   },
+   {
+    "source": "iea_ebc_annex83",
+    "detail": "12 lighthouse case studies (Lessons Learned from PED Projects) + 4 D4 demo cases",
+    "licence": "IEA EBC publications"
    },
    {
     "source": "osm_nominatim",
@@ -37,6 +42,10 @@
   ],
   "params": {
    "match": "same country and distinctive name token, or ≤1.5 km",
+   "district_scale_ha": [
+    0.5,
+    1000.0
+   ],
    "overrides": "ped_merge_overrides.csv"
   },
   "stats": {
@@ -49,14 +58,28 @@
    "by_coord_src": {
     "database_corrected": 65,
     "database": 42,
-    "missing": 22,
+    "missing": 21,
     "osm_city": 12,
     "core16": 8,
-    "osm_site": 6
+    "osm_site": 7
    },
    "countries": 30,
    "in_core16": 16,
    "with_area": 80,
+   "selection": {
+    "disarida": 65,
+    "karsilastirma": 39,
+    "dogrulama_genis": 28,
+    "dogrulama_cekirdek": 23
+   },
+   "scope": {
+    "towards_ped": 63,
+    "ped_uygulama": 34,
+    "ped_plan": 21,
+    "ped_lab": 18,
+    "benzer_pedsiz": 12,
+    "ped_asama_bilinmiyor": 7
+   },
    "booklet_merged_into_database": 39
   }
  },

@@ -622,6 +622,16 @@ Durumlar: `Önerildi` · `Kabul` · `Reddedildi` · `Değiştirildi (K-xxx)`.
 - **Bulgu:** Caferağa'da bina yüksekliğinin %81'i GHSL piksel ortalamasından geliyor; en büyük veri açığı yükseklik.
 - **Durum:** Kabul
 
+
+### K-072: Tam liste yerine seçim ve doğrulama kümesi
+- **Bağlam:** Tüm dünyadaki PED'lerin tam listesi yerine, çalışmanın amacına uygun, kuralları açık bir küme tanımlanmalı. Referans kaynaklar: PED-DB, JPI Urban Europe (Booklet 2020), Bossi vd. (2020) ve IEA EBC Annex 83.
+- **Karar (`docs/33`):**
+  - Altı kapsam sınıfı: ped_uygulama, ped_plan, ped_asama_bilinmiyor, towards_ped, ped_lab, benzer_pedsiz.
+  - Sırayla uygulanan seçim kuralları; çekirdek doğrulama kümesi 23 saha (12 ülke), genişletilmiş 28, karşılaştırma 39.
+  - "Doğrulanmış PED" ifadesi kullanılmaz: kaynaklar beyanı kaydeder, ölçülmüş fazlayı değil.
+- **Bulgu:** Önceki 16 sahalık doğrulama kümesinin 5 sahası dört referans kaynağın hiçbirinde yok; önceki sonuçlar yeni kümeyle yeniden hesaplanmalı.
+- **Durum:** Kabul
+
 ### K-009: Geliştirme, plan onaylanana kadar durduruldu
 - **Bağlam:** Kullanıcı "geliştirme yapmadan önce planlama" istedi.
 - **Karar:** Plan sohbetinden önce yazılan taslak kod dosyaları (`src/pedpy/_stats.py`, `energy/load_match.py`, `energy/records.py`, `mcdm/criteria.py`) kaybolmasın diye **"taslak" etiketiyle** commit edildi. Henüz paket hâline gelmediler (`__init__.py` ve `pyproject.toml` yok) ve test edilmediler. Plan onayından sonra Faz 2'de gözden geçirilip kullanılacaklar.
