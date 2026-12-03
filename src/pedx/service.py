@@ -92,7 +92,8 @@ def country_of(lat: float, lon: float, cache: Path = DEFAULT_CACHE) -> dict:
         """Same OSM country relation and tags, via Nominatim reverse (used when Overpass is unreachable)."""
         url = "https://nominatim.openstreetmap.org/reverse?" + urllib.parse.urlencode(
             {"lat": lat, "lon": lon, "zoom": 3, "format": "jsonv2", "extratags": 1, "namedetails": 1, "accept-language": "en"})
-        d = json.loads(_get(url, timeout=60))
+        time.sleep(1.5)  # Nominatim usage policy: at most one request per second; it answers 629 when exceeded
+        d = json.loads(_get(url, timeout=60, tries=5))
         t = d.get("extratags") or {}
         if d.get("osm_type") != "relation" or not t.get("ISO3166-1:alpha3"):
             raise LookupError("no country relation at this point")
