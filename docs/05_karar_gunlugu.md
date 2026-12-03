@@ -632,6 +632,14 @@ Durumlar: `Önerildi` · `Kabul` · `Reddedildi` · `Değiştirildi (K-xxx)`.
 - **Bulgu:** Önceki 16 sahalık doğrulama kümesinin 5 sahası dört referans kaynağın hiçbirinde yok; önceki sonuçlar yeni kümeyle yeniden hesaplanmalı.
 - **Durum:** Kabul
 
+
+### K-073: Enerji dengesi doğrulaması çekirdek kümeyle yenilendi
+- **Karar:** Önceki protokol (K-041) değiştirilmeden çekirdek doğrulama kümesine uygulandı (`scripts/validate_core_set.py`, `docs/34`).
+- **Bulgu:** 21 değerlendirilebilir sahanın 19'u kent medyanının üstünde; AUC 0,81 [0,70–0,90], işaret testi p = 1,1e-4; yoğunluk eşlenmiş AUC 0,79. Önceki 16 sahalık sonuç (0,82) korunuyor.
+- **Sınırlılık:** Stor-Elvdal (kırsal, kontrol yok) ve Võru (HRSL Estonya'yı eksik kapsıyor) değerlendirilemedi. İtalya talebi UNSD yerine toplam talep üst sınırı.
+- **Ek düzeltmeler:** ülke sorgusuna Nominatim yedeği; bina yüksekliği hiç olmayan pencerelerde çökme hatası giderildi.
+- **Durum:** Kabul
+
 ### K-009: Geliştirme, plan onaylanana kadar durduruldu
 - **Bağlam:** Kullanıcı "geliştirme yapmadan önce planlama" istedi.
 - **Karar:** Plan sohbetinden önce yazılan taslak kod dosyaları (`src/pedpy/_stats.py`, `energy/load_match.py`, `energy/records.py`, `mcdm/criteria.py`) kaybolmasın diye **"taslak" etiketiyle** commit edildi. Henüz paket hâline gelmediler (`__init__.py` ve `pyproject.toml` yok) ve test edilmediler. Plan onayından sonra Faz 2'de gözden geçirilip kullanılacaklar.
