@@ -81,3 +81,17 @@ def test_inventory_parsers():
     assert m.booklet_ha("Ha: 65") == 65 and m.booklet_ha("about 52 ha") == 52 and m.booklet_ha("1km²") == 100
     assert np.isnan(m.booklet_ha("28,500 m2 GFA"))
     assert m.structure("Newly built; Existing neighbourhood") == "mixed" and m.structure("Existing neighbourhood") == "existing"
+
+
+def test_building_features_without_any_height():
+    shapely = pytest.importorskip("shapely")
+    pytest.importorskip("h3")
+    from pedx.datalake.overture import building_features
+    df = pd.DataFrame({"geometry": [shapely.box(10.0, 60.0, 10.0002, 60.0001), shapely.box(10.001, 60.0, 10.0012, 60.0001)],
+                       "height": [np.nan, np.nan], "num_floors": [np.nan, 2.0], "sources": [None, None]})
+    out = building_features(df, [], 10)
+    assert out.empty or out["ov_height_mean_m"].isna().all()
+    from pedx.spatial.h3grid import assign_cells
+    cells = sorted(set(assign_cells(np.array([60.00005, 60.00005]), np.array([10.0001, 10.0011]), 10)))
+    out = building_features(df, cells, 10)
+    assert out["ov_height_mean_m"].isna().all() and out["ov_bld_n"].sum() == 2
