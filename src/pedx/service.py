@@ -79,7 +79,7 @@ def country_of(lat: float, lon: float, cache: Path = DEFAULT_CACHE) -> dict:
     """ISO codes and name of the country containing the point (OSM admin_level=2 via Overpass is_in)."""
     key = f"{round(lat, 1)}_{round(lon, 1)}"  # ~10 km cache cells; border-adjacent points may need a finer key
 
-    def make():
+    def overpass():
         q = f'[out:json][timeout:60];is_in({lat},{lon})->.a;rel(pivot.a)["admin_level"="2"];out tags;'
         els = json.loads(_get(OVERPASS, urllib.parse.urlencode({"data": q}).encode()))["elements"]
         if not els:
@@ -87,6 +87,23 @@ def country_of(lat: float, lon: float, cache: Path = DEFAULT_CACHE) -> dict:
         t = els[0]["tags"]
         return {"name": t.get("name:en", t.get("name")), "iso2": t.get("ISO3166-1:alpha2", t.get("ISO3166-1")),
                 "iso3": t.get("ISO3166-1:alpha3"), "m49": t.get("ISO3166-1:numeric"), "osm_relation": els[0]["id"]}
+
+    def nominatim():
+        """Same OSM country relation and tags, via Nominatim reverse (used when Overpass is unreachable)."""
+        url = "https://nominatim.openstreetmap.org/reverse?" + urllib.parse.urlencode(
+            {"lat": lat, "lon": lon, "zoom": 3, "format": "jsonv2", "extratags": 1, "namedetails": 1, "accept-language": "en"})
+        d = json.loads(_get(url, timeout=60))
+        t = d.get("extratags") or {}
+        if d.get("osm_type") != "relation" or not t.get("ISO3166-1:alpha3"):
+            raise LookupError("no country relation at this point")
+        return {"name": (d.get("namedetails") or {}).get("name:en", d.get("name")), "iso2": t.get("ISO3166-1:alpha2"),
+                "iso3": t.get("ISO3166-1:alpha3"), "m49": t.get("ISO3166-1:numeric"), "osm_relation": d.get("osm_id"), "via": "nominatim"}
+
+    def make():
+        try:
+            return overpass()
+        except Exception:  # noqa: BLE001  (Overpass resets connections from some networks; same OSM data via Nominatim)
+            return nominatim()
 
     return _cached_json(cache / "country" / f"pt_{key}.json", make)
 
