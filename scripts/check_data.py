@@ -16,7 +16,10 @@ def read(f: Path):
     import pandas as pd
     if f.suffix == ".parquet":
         import geopandas as gpd
-        return gpd.read_parquet(f)
+        try:
+            return gpd.read_parquet(f)
+        except ValueError:  # plain table without a geometry column (e.g. hex tables: geometry follows from the H3 id)
+            return pd.read_parquet(f)
     return pd.read_csv(f)
 
 
