@@ -17,6 +17,14 @@ def test_ghs_pop_tile_for_istanbul():
     assert ghs_pop_tile_id(40.986, 29.028) == "R5_C21"
 
 
+def test_ghs_pop_tile_grid_is_offset_from_whole_degrees():
+    # tile edges are at 59.0996 °N / 39.0996 °N and 9.9921 °E (read from the R2023A tiles)
+    assert ghs_pop_tile_id(59.899, 10.611) == "R3_C20"  # Fornebu: above the 59.1 °N edge
+    assert ghs_pop_tile_id(39.514, -0.435) == "R5_C18"  # Paterna: above the 39.1 °N edge
+    assert ghs_pop_tile_id(59.05, 10.6) == "R4_C20"
+    assert ghs_pop_tile_id(60.0, 9.995) == "R3_C20"
+
+
 def test_join_segments_builds_closed_ring():
     a, b, c, d = (0, 0), (0, 1), (1, 1), (1, 0)
     rings = _join_segments([[a, b], [c, b], [c, d, a]])

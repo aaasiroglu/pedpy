@@ -126,10 +126,18 @@ def points_in_polygon(lats, lons, outer: Sequence, inner: Sequence = ()) -> np.n
 GHS_POP_BASE = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A"
 
 
+# Origin of the GHSL R2023A 4326 3″ tile grid, read from the tiles themselves (12000 × 12000 px, 10°).
+# The grid is NOT aligned to whole degrees: tile R3_C20 spans 9.9921–19.9921 °E and 59.0996–69.0996 °N,
+# so R1 starts at 89.0996 °N and C1 at 180.0079 °W. Assuming 90 °N / 180 °W put points between
+# 59.1 and 60 °N (Fornebu) or 39.1 and 40 °N (Paterna) in the wrong row and returned an empty window.
+GHSL_TILE_TOP = 89.09958325813743
+GHSL_TILE_LEFT = -180.00791668384882
+
+
 def ghs_pop_tile_id(lat: float, lon: float) -> str:
-    """Row/column of the 10°×10° WGS84 tile grid used by GHSL 4326 products (R1 starts at 90°N, C1 at 180°W)."""
-    row = int(math.floor((90.0 - lat) / 10.0)) + 1
-    col = int(math.floor((lon + 180.0) / 10.0)) + 1
+    """Row/column of the 10°×10° tile that contains (lat, lon) in the GHSL R2023A 4326 products."""
+    row = int(math.floor((GHSL_TILE_TOP - lat) / 10.0)) + 1
+    col = int(math.floor((lon - GHSL_TILE_LEFT) / 10.0)) + 1
     return f"R{row}_C{col}"
 
 
