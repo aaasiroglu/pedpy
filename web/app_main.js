@@ -19,7 +19,7 @@
   }
 
   // ------------------------------------------------------------------ routing
-  const VIEWS = ["hikaye", "mvp", "sunum", "kapsam", "mimari", "tez", "ajan", "kriter", "veri", "kaynakca"];
+  const VIEWS = ["hikaye", "mvp", "dogrulama", "kadikoy", "sunum", "kapsam", "mimari", "tez", "ajan", "kriter", "veri", "kaynakca"];
   let mapReady = false;
   function route() {
     const h = (location.hash || "#hikaye").slice(1);
@@ -27,6 +27,7 @@
     VIEWS.forEach(n => { $("v-" + n).hidden = n !== v; });
     document.querySelectorAll("nav.views a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
     if (v === "mvp") { if (!mapReady) initMap(); else map.invalidateSize(); }
+    if (v === "dogrulama" && window.__pedxDgMap) window.__pedxDgMap();
   }
   window.addEventListener("hashchange", route);
 
@@ -899,6 +900,121 @@
       <div><h3>Bağlam göstergeleri (aday ortalaması)</h3><table>${ctx.map(r => `<tr><td>${r[0]}</td><td class="num">${nf(r[1], r[2])}</td></tr>`).join("")}</table></div>
       <p class="note">Bu sürümde denge yalnızca yıllık konut elektriğini kapsar. Saatlik tamamlayıcılık ve Shapley katkıları saatlik talep kaynağı seçilince eklenecek.</p>`;
   }
+
+  // ------------------------------------------------------------------ December 2026 (docs/33–37)
+  (function december() {
+    const D = P.december || {};
+    const pct = v => (v === null || v === undefined) ? "—" : nf(v, 2);
+    const CATS = {
+      robust: ["İki haritada da üstte", "--ok"], hrsl: ["Yalnız HRSL'de üstte", "--geo"],
+      ghs: ["Yalnız GHS-POP'ta üstte", "--sun"], below: ["İki haritada da altta", "--bad"], one: ["Tek haritada değerlendirildi", "--muted"], na: ["Değerlendirilemedi", "--muted"],
+    };
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    // ---------- Doğrulama
+    const C = D.core;
+    if (C) {
+      const H = C.summary.hrsl || {}, G = C.summary.ghspop || {}, rows = C.rows;
+      const nRobust = rows.filter(r => r.cat === "robust").length;
+      const ci = a => a ? `${nf(a[0], 2)}–${nf(a[1], 2)}` : "—";
+      $("dg-lead").textContent = `Üç referans kaynaktan (PED veri tabanı, JPI UE Booklet, IEA EBC Annex 83) açık kurallarla seçilen ${rows.length} sahalık çekirdek kümede, her saha kendi kentinden ${H.n_controls_per_site || 30} rastgele yerleşik kontrol noktasıyla karşılaştırıldı. Ölçüt: yıllık çatı FV üretimi ÷ konut elektrik talebi. Sonuç iki ayrı nüfus haritasıyla tekrarlandı; sinyal ikisinde de var ama etki büyüklüğü haritaya bağlı.`;
+      $("dg-kpis").innerHTML = [
+        [`${H.sites_above_median}/${H.n_sites}`, "medyanın üstünde (HRSL)"],
+        [`${nf(H.auc, 2)}`, `AUC, HRSL (%95: ${ci(H.auc_ci95)})`],
+        [`${G.sites_above_median}/${G.n_sites}`, "medyanın üstünde (GHS-POP)", "sun"],
+        [`${nf(G.auc, 2)}`, `AUC, GHS-POP (%95: ${ci(G.auc_ci95)})`, "sun"],
+        [`${nRobust}`, "iki haritada da üstte kalan saha"],
+      ].map(k => `<div class="kpi ${k[2] || ""}"><div class="v">${k[0]}</div><div class="k">${k[1]}</div></div>`).join("");
+
+      // dumbbell chart
+      const rs = rows.slice().sort((a, b) => ((b.hrsl || {}).p ?? -1) - ((a.hrsl || {}).p ?? -1));
+      const W = 760, LX = 300, R = 30, rowH = 22, top = 30, Hh = top + rs.length * rowH + 30;
+      const x = v => LX + v * (W - LX - R);
+      let s = `<svg viewBox="0 0 ${W} ${Hh}" width="100%" style="min-width:600px;font:12px var(--body)" role="img" aria-label="Saha başına HRSL ve GHS-POP yüzdelikleri">`;
+      [0, 0.25, 0.5, 0.75, 1].forEach(t => {
+        s += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 6}" y2="${Hh - 24}" stroke="${t === 0.5 ? css("--ink") : css("--rule")}" stroke-width="${t === 0.5 ? 1.2 : 1}" ${t === 0.5 ? 'stroke-dasharray="4 3"' : ""}/>`;
+        s += `<text x="${x(t)}" y="${Hh - 8}" text-anchor="middle" fill="${css("--muted")}" style="font-family:var(--mono);font-size:11px">${nf(t, 2)}</text>`;
+      });
+      s += `<text x="${x(0.5) + 4}" y="${top - 12}" fill="${css("--muted")}" style="font-size:11px">kent medyanı</text>`;
+      s += `<circle cx="${LX}" cy="10" r="5" fill="${css("--geo")}"/><text x="${LX + 9}" y="14" fill="${css("--ink")}">HRSL</text>`;
+      s += `<circle cx="${LX + 70}" cy="10" r="5" fill="${css("--sun")}"/><text x="${LX + 79}" y="14" fill="${css("--ink")}">GHS-POP</text>`;
+      rs.forEach((r, i) => {
+        const y = top + i * rowH + rowH / 2, ph = (r.hrsl || {}).p, pg = (r.ghspop || {}).p;
+        const nm = r.name.length > 42 ? r.name.slice(0, 41) + "…" : r.name;
+        s += `<text x="${LX - 10}" y="${y + 4}" text-anchor="end" fill="${css("--ink")}">${esc(nm)}</text>`;
+        if (ph != null && pg != null) s += `<line x1="${x(ph)}" x2="${x(pg)}" y1="${y}" y2="${y}" stroke="${css(CATS[r.cat][1])}" stroke-width="2.5" opacity=".55"/>`;
+        if (ph != null) s += `<circle cx="${x(ph)}" cy="${y}" r="5" fill="${css("--geo")}"><title>${esc(r.name)} · HRSL ${pct(ph)}</title></circle>`;
+        if (pg != null) s += `<circle cx="${x(pg)}" cy="${y}" r="5" fill="${css("--sun")}"><title>${esc(r.name)} · GHS-POP ${pct(pg)}</title></circle>`;
+        if (ph == null && pg == null) s += `<text x="${x(0)}" y="${y + 4}" fill="${css("--muted")}">değerlendirilemedi</text>`;
+      });
+      $("dg-chart").innerHTML = s + "</svg>";
+
+      $("dg-table").innerHTML = "<table><tr><th>Saha</th><th>Ülke</th><th>Yapı</th><th class='num'>Yüzdelik HRSL</th><th class='num'>Yüzdelik GHS-POP</th><th class='num'>Denge HRSL</th><th class='num'>Kontrol medyanı</th><th>Sonuç</th></tr>" +
+        rs.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.country)}</td><td>${esc({ new: "yeni", mixed: "karma", existing: "mevcut" }[r.structure] || "—")}</td>
+          <td class="num">${pct((r.hrsl || {}).p)}</td><td class="num">${pct((r.ghspop || {}).p)}</td>
+          <td class="num">${(r.hrsl || {}).p == null ? "—" : pct(r.hrsl.bal)}</td><td class="num">${(r.hrsl || {}).p == null ? "—" : pct(r.hrsl.ctrl)}</td>
+          <td><span class="badge" style="border-color:${css(CATS[r.cat][1])};color:${css(CATS[r.cat][1])}">${CATS[r.cat][0]}</span></td></tr>`).join("") + "</table>";
+
+      let dgMap = null;
+      window.__pedxDgMap = () => {
+        if (dgMap) { dgMap.invalidateSize(); return; }
+        dgMap = L.map("dgmap", { preferCanvas: true, zoomSnap: 0.25, worldCopyJump: true });
+        const pts0 = rows.filter(r => r.lat != null && r.lon != null).map(r => [r.lat, r.lon]);
+        if (pts0.length) dgMap.fitBounds(pts0, { padding: [30, 30] }); else dgMap.setView([52, 12], 4);
+        if (P.basemap && P.basemap.world) L.geoJSON(P.basemap.world, { interactive: false, style: { color: css("--rule"), weight: 0.6, fillColor: css("--land") || "#f3f1ea", fillOpacity: 1 } }).addTo(dgMap);
+        (D.inventory || []).forEach(t => {
+          if (t.lat == null || t.lon == null || t.selection === "dogrulama_cekirdek") return;
+          L.circleMarker([t.lat, t.lon], { radius: 3, weight: 0, fillColor: css("--muted"), fillOpacity: 0.55 })
+            .bindTooltip(`${esc(t.name)} · ${esc(t.country)}`).addTo(dgMap);
+        });
+        rows.forEach(r => {
+          if (r.lat == null || r.lon == null) return;
+          L.circleMarker([r.lat, r.lon], { radius: 7, color: css("--sheet"), weight: 1.5, fillColor: css(CATS[r.cat][1]), fillOpacity: 0.95 })
+            .bindPopup(`<b>${esc(r.name)}</b><br>${esc(r.country)}<br>Yüzdelik HRSL ${pct((r.hrsl || {}).p)} · GHS-POP ${pct((r.ghspop || {}).p)}<br>${CATS[r.cat][0]}`)
+            .addTo(dgMap);
+        });
+        const lg = L.control({ position: "bottomright" });
+        lg.onAdd = () => { const d = L.DomUtil.create("div", "legend");
+          d.innerHTML = Object.values(CATS).map(c => `<div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${css(c[1])};margin-right:6px"></span>${c[0]}</div>`).join("") +
+            `<div style="margin-top:4px"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${css("--muted")};margin:0 8px 0 2px"></span>envanterdeki diğer sahalar</div>`;
+          return d; };
+        lg.addTo(dgMap);
+      };
+    }
+
+    // ---------- Kadıköy
+    const K = D.kadikoy;
+    if (K && K.stats) {
+      const st = K.stats, pr = K.params || {};
+      $("kd-kpis").innerHTML = [
+        [nf(st.cells), "H3 r9 hücresi"], [nf(st.nufus), "nüfus (Meta HRSL)"],
+        [nf(st.toplam_denge, 2), "Kadıköy'ün toplam dengesi", "sun"],
+        [`${nf(st.denge_1_ustu_hucre)} / ${nf(st.cells)}`, "dengesi 1'in üstünde olan hücre", "sun"],
+        [`%${nf(st.dengede_yasayan_nufus_payi * 100, 1)}`, "dengedeki hücrelerde yaşayan nüfus"],
+      ].map(k => `<div class="kpi ${k[2] || ""}"><div class="v">${k[0]}</div><div class="k">${k[1]}</div></div>`).join("");
+      $("kd-img").src = K.png;
+      $("kd-method").innerHTML = "<table>" + [
+        ["Birim", `H3 çözünürlük ${nf(pr.h3_resolution)} (~10,5 ha)`],
+        ["Üretim", `Overture bina tabanı × çatı payı ${nf(pr.roof_utilization, 2)} × modül verimi ${nf(pr.module_efficiency, 2)} × PVGIS yıllık verim`],
+        ["Talep", "Nüfus × Türkiye konut elektriği kişi başı (UNSD)"],
+        ["Denge", "Yıllık çatı FV üretimi ÷ konut elektrik talebi; 1 ve üstü PED koşulu"],
+        ["Girdiler", (K.inputs || []).map(i => `${esc(i.source)} <span class="note">(${esc(i.licence)})</span>`).join("<br>")],
+        ["Üretim tarihi", K.created ? esc(K.created.slice(0, 10)) : "—"],
+      ].map(r => `<tr><td style="width:150px"><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("") + "</table>";
+    }
+
+    // ---------- Veri bağlantıları
+    const N = D.connections;
+    if (N) {
+      const ST = { ok: ["örnek indi", "ok"], erisim: ["erişim doğrulandı", "geo"], basarisiz: ["başarısız", "bad"], atlandi: ["atlandı", ""] };
+      const cnt = k => N.filter(r => r.status === k).length;
+      $("cn-kpis").innerHTML = [[cnt("ok"), "örnek indi"], [cnt("erisim"), "erişim doğrulandı"], [cnt("basarisiz"), "başarısız", "sun"], [cnt("atlandi"), "bilerek atlandı"], [N.length, "toplam kaynak"]]
+        .map(k => `<div class="kpi ${k[2] || ""}"><div class="v">${k[0]}</div><div class="k">${k[1]}</div></div>`).join("");
+      $("cn-table").innerHTML = "<table><tr><th>Katman</th><th>Veri</th><th>Erişim yolu</th><th>Sonuç</th><th>Not</th></tr>" +
+        N.map(r => { const t = ST[r.status] || [r.status, ""];
+          return `<tr><td>${esc(r.katman)}</td><td>${esc(r.veri)}</td><td class="note">${esc(r.erisim)}</td><td><span class="badge ${t[1]}">${t[0]}</span></td><td class="note" style="overflow-wrap:anywhere;max-width:420px">${esc(r.note)}</td></tr>`; }).join("") + "</table>";
+    }
+  })();
 
   route();
 })();

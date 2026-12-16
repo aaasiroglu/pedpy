@@ -94,6 +94,111 @@ def _ped_validation() -> dict:
             "scaling": json.loads(sc.read_text()) if sc.exists() else None}
 
 
+def _num(x):
+    try:
+        x = float(x)
+    except (TypeError, ValueError):
+        return None
+    return None if x != x else round(x, 4)
+
+
+def _trim_png(path) -> bytes:
+    """Crop the white margins of a matplotlib figure so it reads at page width."""
+    try:
+        import io
+
+        from PIL import Image, ImageChops
+    except ImportError:
+        return path.read_bytes()
+    im = Image.open(path).convert("RGB")
+    box = ImageChops.difference(im, Image.new("RGB", im.size, (255, 255, 255))).getbbox()
+    if not box:
+        return path.read_bytes()
+    pad = 20
+    box = (max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, im.width), min(box[3] + pad, im.height))
+    buf = io.BytesIO()
+    im.crop(box).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _december() -> dict:
+    """December 2026 results (docs/33, 34, 36, 37): PED inventory, core validation with two population maps,
+    the first Kadıköy H3 r9 map and the open-data connection check. Every piece is optional."""
+    import base64
+    import csv
+
+    out = {}
+    inv_f = ROOT / "data" / "inventory" / "ped_sites.csv"
+    sites = {}
+    if inv_f.exists():
+        with inv_f.open(encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                sites[r["site_id"]] = r
+        out["inventory"] = [
+            {"id": r["site_id"], "name": r["name"], "city": r["city"], "country": r["country"],
+             "lat": _num(r["lat"]), "lon": _num(r["lon"]), "scope": r["scope"], "selection": r["selection"],
+             "phase": r["phase"], "src": r["source_families"]}
+            for r in sites.values()]
+
+    v = ROOT / "data" / "validation"
+    runs = {"hrsl": ("core_validation.csv", "core_validation_summary.json"),
+            "ghspop": ("core_ghspop_validation.csv", "core_ghspop_validation_summary.json")}
+    rows, summ = {}, {}
+    for key, (cf, sf) in runs.items():
+        if not (v / cf).exists():
+            continue
+        summ[key] = json.loads((v / sf).read_text().replace("NaN", "null"))
+        with (v / cf).open(encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                d = rows.setdefault(r["site_id"], {"id": r["site_id"], "name": r["name"], "country": r["country"],
+                                                   "structure": r["structure"]})
+                d[key] = {"p": _num(r["percentile"]), "bal": _num(r["case_balance"]),
+                          "ctrl": _num(r["controls_median_balance"]), "pop": _num(r["case_population"])}
+    if rows:
+        for d in rows.values():
+            s = sites.get(d["id"], {})
+            d["lat"], d["lon"], d["city"] = _num(s.get("lat")), _num(s.get("lon")), s.get("city")
+            ph, pg = (d.get("hrsl") or {}).get("p"), (d.get("ghspop") or {}).get("p")
+            if ph is None and pg is None:
+                d["cat"] = "na"
+            elif ph is None or pg is None:
+                d["cat"] = "one"
+            elif ph > 0.5 and pg > 0.5:
+                d["cat"] = "robust"
+            elif ph > 0.5:
+                d["cat"] = "hrsl"
+            elif pg > 0.5:
+                d["cat"] = "ghs"
+            else:
+                d["cat"] = "below"
+        out["core"] = {"rows": sorted(rows.values(), key=lambda d: -((d.get("hrsl") or {}).get("p") or -1)),
+                       "summary": summ}
+
+    man = json.loads((ROOT / "data" / "manifest.json").read_text())
+    hex_entry = None
+    def _find(o):
+        nonlocal hex_entry
+        if isinstance(o, dict):
+            for k, val in o.items():
+                if k == "lake/kadikoy/hex_r9":
+                    hex_entry = val
+                else:
+                    _find(val)
+    _find(man)
+    png = ROOT / "reports" / "hex_kadikoy_r9.png"
+    if hex_entry and png.exists():
+        out["kadikoy"] = {"stats": hex_entry.get("stats"), "params": hex_entry.get("params"),
+                          "inputs": hex_entry.get("inputs"), "created": hex_entry.get("created_utc"),
+                          "png": "data:image/png;base64," + base64.b64encode(_trim_png(png)).decode()}
+
+    conn = ROOT / "reports" / "veri_baglantilari.csv"
+    if conn.exists():
+        with conn.open(encoding="utf-8") as fh:
+            out["connections"] = [{k: r[k] for k in ("katman", "veri", "erisim", "sunucu", "status", "note")}
+                                  for r in csv.DictReader(fh)]
+    return out
+
+
 def main() -> None:
     cells = json.loads((D / "cells.geojson").read_text())
     summary = json.loads((D / "summary.json").read_text())
@@ -129,7 +234,7 @@ def main() -> None:
         "boundary": json.loads((D / "boundary.geojson").read_text()),
         "buildings": _round_geo(json.loads((D / "buildings.geojson").read_text())),
         "streets": json.loads((D / "streets.geojson").read_text()),
-        "sources": SOURCES, "refs": REFS,
+        "sources": SOURCES, "refs": REFS, "december": _december(),
     }
     html = (W / "app_template.html").read_text()
     html = html.replace("/*LEAFLET_CSS*/", (W / "vendor" / "leaflet.css").read_text())
