@@ -1,0 +1,17 @@
+{
+ "caferaga": {
+  "name": "Caferağa, Kadıköy, İstanbul",
+  "osm": "R9441032",
+  "role": "pilot (İBB validation, G2)"
+ },
+ "kalasatama": {
+  "name": "Kalasatama, Helsinki",
+  "osm": "R5688992",
+  "role": "core-16 PED site (mySMARTlife)"
+ },
+ "kadikoy": {
+  "name": "Kadıköy, İstanbul",
+  "osm": "R1276548",
+  "role": "ilçe; Furkan Terzi'nin 15 dakikalık şehir ilçelerinden biri, Caferağa'yı içerir"
+ }
+}
