@@ -244,6 +244,48 @@
    "footprint_m2": 400405
   }
  },
+ "lake/kadikoy/hex_r9": {
+  "file": "data/lake/kadikoy/hex_r9.parquet",
+  "schema": "hex",
+  "schema_version": "1.0",
+  "rows": 213,
+  "sha256": "760ee584876c4c266f1127038dab632a16f1a4741940a79a3083e363cabc8957",
+  "bytes": 25427,
+  "created_utc": "2026-12-16T08:08:15Z",
+  "code": "e631051+dirty",
+  "inputs": [
+   {
+    "source": "Meta HRSL (genel nüfus), 1″",
+    "licence": "CC BY 4.0"
+   },
+   {
+    "source": "Overture Maps buildings",
+    "licence": "ODbL 1.0"
+   },
+   {
+    "source": "ESA WorldCover 2021",
+    "licence": "CC BY 4.0"
+   },
+   {
+    "source": "Copernicus DEM GLO-30",
+    "licence": "Copernicus DEM lisansı"
+   }
+  ],
+  "params": {
+   "h3_resolution": 9,
+   "roof_utilization": 0.26,
+   "module_efficiency": 0.2
+  },
+  "stats": {
+   "cells": 213,
+   "nufus": 529762,
+   "toplam_denge": 0.793,
+   "dengede_yasayan_nufus_payi": 0.235,
+   "denge_1_ustu_hucre": 65,
+   "problems": [],
+   "failed_layers": []
+  }
+ },
  "lake/kalasatama/blocks": {
   "file": "data/lake/kalasatama/blocks.parquet",
   "schema": "blocks",

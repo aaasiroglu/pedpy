@@ -51,16 +51,16 @@ def fetch_ghsl_tile(product: str, lat: float, lon: float, root: Path) -> Path:
     import time
 
     out = ghsl_tile_path(product, lat, lon, root)
-    for attempt in range(5):  # the JRC server answers 503 when busy: wait and retry
+    for attempt in range(3):  # the JRC server answers 503 or stalls when busy: wait and retry
         if out.exists():
             break
         try:
-            with urllib.request.urlopen(ghsl_tile_url(product, lat, lon), timeout=1800) as r:  # noqa: S310
+            with urllib.request.urlopen(ghsl_tile_url(product, lat, lon), timeout=180) as r:  # noqa: S310  (per-read timeout)
                 zipfile.ZipFile(io.BytesIO(r.read())).extractall(Path(root))
         except Exception:  # noqa: BLE001
-            if attempt == 4:
+            if attempt == 2:
                 raise
-            time.sleep(15 * 2 ** attempt)
+            time.sleep(20 * 2 ** attempt)
     return out
 
 

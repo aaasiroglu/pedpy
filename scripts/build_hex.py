@@ -1,6 +1,6 @@
 """Build the hexagon table of one study area: one row per H3 cell, one column per layer (K-075, docs/35).
 
-    python scripts/build_hex.py kadikoy [--res 9]        (area ids in data/areas.json)
+    python scripts/build_hex.py kadikoy [--res 9] [--layers nufus_hrsl,bina,arazi,topografya]   (areas: data/areas.json)
 
 Writes data/lake/<area>/hex_r<res>.parquet (+ .csv and provenance .json), registers it in data/manifest.json and
 draws reports/hex_<area>_r<res>.png (population, roof area, energy balance).
@@ -44,12 +44,12 @@ def draw(T, area, res, out):
     plt.close(fig)
 
 
-def main(area, res=9):
+def main(area, res=9, layers=None):
     cfg = json.loads((ROOT / "data" / "areas.json").read_text())[area]
     out = ROOT / "data" / "lake" / area
     out.mkdir(parents=True, exist_ok=True)
     bnd = boundary(area, cfg, out)
-    T, prov = hexgrid.build(bnd, res)
+    T, prov = hexgrid.build(bnd, res, layers=layers)
     probs = schema.validate(T.reset_index(), "hex")
     f = out / f"hex_r{res}.parquet"
     T.reset_index().to_parquet(f, index=False)
@@ -70,4 +70,5 @@ def main(area, res=9):
 
 if __name__ == "__main__":
     res = int(sys.argv[sys.argv.index("--res") + 1]) if "--res" in sys.argv else 9
-    main(sys.argv[1], res)
+    layers = sys.argv[sys.argv.index("--layers") + 1].split(",") if "--layers" in sys.argv else None
+    main(sys.argv[1], res, layers)

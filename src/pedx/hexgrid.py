@@ -45,6 +45,12 @@ def _population(ctx: dict) -> pd.DataFrame:
     return P.to_frame()
 
 
+def _population_hrsl(ctx: dict) -> pd.DataFrame:
+    from .datalake.vulnerability import hrsl_h3
+    H, _ = hrsl_h3(ctx["bbox"], ctx["res"], layers=("general",))
+    return H[["vul_pop_hrsl"]].rename(columns={"vul_pop_hrsl": "nufus"})
+
+
 def _buildings(ctx: dict) -> pd.DataFrame:
     from .datalake import overture as ov
     df, _ = ov.read_bbox("buildings", "building", ctx["bbox"], ["id", "height", "num_floors", "sources"], cache_dir=ctx["cache"])
@@ -76,11 +82,13 @@ def _terrain(ctx: dict) -> pd.DataFrame:
 
 LAYERS: List[Layer] = [
     Layer("nufus", {"nufus": "kişi"}, "JRC GHS-POP R2023A, 2020, 3″", "CC BY 4.0", _population),
+    Layer("nufus_hrsl", {"nufus": "kişi"}, "Meta HRSL (genel nüfus), 1″", "CC BY 4.0", _population_hrsl),
     Layer("bina", {"bina_sayisi": "adet", "bina_taban_m2": "m²"}, "Overture Maps buildings", "ODbL 1.0", _buildings),
     Layer("konut_disi", {"konut_disi_pay": "0–1"}, "JRC GHS-BUILT-S (toplam ve konut dışı) 2020", "CC BY 4.0", _non_residential, extensive=False),
     Layer("arazi", {"yesil_pay": "0–1", "yapili_pay": "0–1", "su_pay": "0–1"}, "ESA WorldCover 2021", "CC BY 4.0", _land_cover, extensive=False),
     Layer("topografya", {"yukseklik_m": "m", "egim_derece": "°"}, "Copernicus DEM GLO-30", "Copernicus DEM lisansı", _terrain, extensive=False),
 ]
+DEFAULT = ("nufus", "bina", "konut_disi", "arazi", "topografya")  # one population source at a time
 DERIVED = {"fv_kwh": "kWh/yıl", "talep_kwh": "kWh/yıl", "denge": "üretim ÷ talep"}
 
 
@@ -112,7 +120,7 @@ def build(boundary, res: int = 9, layers: Optional[Sequence[str]] = None, cache:
     prov: Dict[str, dict] = {"grid": {"h3_resolution": res, "cells": len(cells),
                                       "cell_area_ha": round(float(np.mean([__import__("h3").cell_area(x, "m^2") for x in cells[:50]])) / 1e4, 2)}}
     for L in LAYERS:
-        if layers and L.key not in layers:
+        if L.key not in (layers or DEFAULT):
             continue
         try:
             D = L.fn(ctx).reindex(T.index)
