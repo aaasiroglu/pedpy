@@ -92,7 +92,23 @@ BLOCKS = Schema("blocks", "1.0", [
     Col("geometry", "geometry", nullable=False),
 ], doc="Urban blocks: polygons enclosed by streets and the area boundary")
 
-SCHEMAS: Dict[str, Schema] = {s.name: s for s in (PED_SITES, BUILDINGS, BLOCKS)}
+HEX = Schema("hex", "1.0", [
+    Col("h3", "str", nullable=False, unique=True, doc="H3 cell id"),
+    Col("nufus", "float", "kişi", required=False, lo=0),
+    Col("bina_sayisi", "float", "adet", required=False, lo=0),
+    Col("bina_taban_m2", "float", "m²", required=False, lo=0),
+    Col("konut_disi_pay", "float", "0–1", required=False, lo=0, hi=1),
+    Col("yesil_pay", "float", "0–1", required=False, lo=0, hi=1),
+    Col("yapili_pay", "float", "0–1", required=False, lo=0, hi=1),
+    Col("su_pay", "float", "0–1", required=False, lo=0, hi=1),
+    Col("yukseklik_m", "float", "m", required=False, lo=-450, hi=9000),
+    Col("egim_derece", "float", "°", required=False, lo=0, hi=90),
+    Col("fv_kwh", "float", "kWh/yıl", required=False, lo=0),
+    Col("talep_kwh", "float", "kWh/yıl", required=False, lo=0),
+    Col("denge", "float", "üretim ÷ talep", required=False, lo=0),
+], doc="One row per H3 cell; one column per layer quantity (pedx.hexgrid)")
+
+SCHEMAS: Dict[str, Schema] = {s.name: s for s in (PED_SITES, BUILDINGS, BLOCKS, HEX)}
 
 
 def _kind_ok(s: pd.Series, kind: str) -> bool:
