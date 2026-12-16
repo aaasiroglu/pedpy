@@ -640,6 +640,14 @@ Durumlar: `Önerildi` · `Kabul` · `Reddedildi` · `Değiştirildi (K-xxx)`.
 - **Ek düzeltmeler:** ülke sorgusuna Nominatim yedeği; bina yüksekliği hiç olmayan pencerelerde çökme hatası giderildi.
 - **Durum:** Kabul
 
+### K-074: Doğrulama ikinci nüfus haritasıyla tekrarlandı
+- **Bağlam:** K-073 sonucu tek nüfus haritasına (Meta HRSL) dayanıyordu. WorldPop sunucusu bu ortamdan veri vermiyor.
+- **Karar:** Aynı protokol JRC GHS-POP R2023A 2020 ile tekrarlandı (`validate_core_set.py --pop ghspop`, `docs/34` eki). WorldPop seçeneği betikte hazır.
+- **Bulgu:** AUC 0,68 [0,53–0,81], p = 0,026; 22 sahanın 16'sı medyanın üstünde (HRSL: 0,81, 19/21). 21 ortak sahanın 15'i iki haritada da üstte. Ayrışma saha nüfusundan geliyor: GHS-POP sekiz sahada 1,5 kattan fazla insan koyuyor (Fornebu 7×).
+- **Sonuç:** Enerji dengesinin en hassas girdisi nüfus haritası. Tezde iki harita birlikte raporlanacak; iki haritada da üstte kalan sahalar sağlam kabul edilecek.
+- **Ek düzeltme:** GHSL döşeme ızgarasının başlangıcı düzeltildi (89,0996 °K / 180,0079 °B); Fornebu ve Paterna yanlış döşemeden okunuyordu.
+- **Durum:** Kabul
+
 ### K-009: Geliştirme, plan onaylanana kadar durduruldu
 - **Bağlam:** Kullanıcı "geliştirme yapmadan önce planlama" istedi.
 - **Karar:** Plan sohbetinden önce yazılan taslak kod dosyaları (`src/pedpy/_stats.py`, `energy/load_match.py`, `energy/records.py`, `mcdm/criteria.py`) kaybolmasın diye **"taslak" etiketiyle** commit edildi. Henüz paket hâline gelmediler (`__init__.py` ve `pyproject.toml` yok) ve test edilmediler. Plan onayından sonra Faz 2'de gözden geçirilip kullanılacaklar.
