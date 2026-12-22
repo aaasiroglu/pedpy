@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 from pathlib import Path
 from typing import Iterable, List, Optional, Sequence, Tuple
 from urllib.parse import urlparse
@@ -26,7 +27,9 @@ import pandas as pd
 __all__ = ["RELEASE", "rowgroup_index", "read_bbox", "building_features", "place_features", "infrastructure_features"]
 
 BUCKET = "overturemaps-us-west-2"
-RELEASE = "2026-10-21.0"  # pinned for reproducibility; provenance records it
+# Pinned for reproducibility; provenance records the release actually read. Overture keeps only the last two
+# monthly releases on S3, so a pin disappears after ~2 months: resolve_release() then falls back to the newest one.
+RELEASE = os.environ.get("PEDX_OVERTURE_RELEASE", "2026-12-16.0")
 BBox = Tuple[float, float, float, float]  # (west, south, east, north)
 
 
@@ -46,6 +49,23 @@ def _fs():
 
 def _prefix(theme: str, typ: str, release: str) -> str:
     return f"{BUCKET}/release/{release}/theme={theme}/type={typ}/"
+
+
+@cache
+def resolve_release(release: str = RELEASE) -> str:
+    """``release`` if it is still on S3, otherwise the newest release there (with a warning)."""
+    import warnings
+
+    import pyarrow.fs as pafs
+
+    fs = _fs()
+    if fs.get_file_info(f"{BUCKET}/release/{release}").type != pafs.FileType.NotFound:
+        return release
+    found = sorted(i.path.rsplit("/", 1)[-1] for i in fs.get_file_info(pafs.FileSelector(f"{BUCKET}/release/")))
+    if not found:
+        raise FileNotFoundError(f"no Overture release under {BUCKET}/release/")
+    warnings.warn(f"Overture release {release} is no longer on S3; using {found[-1]}", stacklevel=2)
+    return found[-1]
 
 
 def rowgroup_index(theme: str, typ: str, release: str = RELEASE, cache_dir: Optional[Path] = None) -> pd.DataFrame:
@@ -86,6 +106,7 @@ def read_bbox(theme: str, typ: str, bbox: BBox, columns: Sequence[str], release:
     import shapely
 
     w, s, e, n = bbox
+    requested, release = release, resolve_release(release)
     idx = rowgroup_index(theme, typ, release, cache_dir)
     hit = idx[(idx.xmin <= e) & (idx.xmax >= w) & (idx.ymin <= n) & (idx.ymax >= s)]
     fs = _fs()
@@ -97,7 +118,7 @@ def read_bbox(theme: str, typ: str, bbox: BBox, columns: Sequence[str], release:
         keep = pc.and_(pc.and_(pc.less_equal(pc.struct_field(b, "xmin"), e), pc.greater_equal(pc.struct_field(b, "xmax"), w)),
                        pc.and_(pc.less_equal(pc.struct_field(b, "ymin"), n), pc.greater_equal(pc.struct_field(b, "ymax"), s)))
         tables.append(t.filter(keep))
-    prov = {"release": release, "theme": theme, "type": typ, "row_groups_read": int(len(hit)),
+    prov = {"release": release, **({"release_requested": requested} if requested != release else {}), "theme": theme, "type": typ, "row_groups_read": int(len(hit)),
             "row_groups_total": int(len(idx)), "rows_scanned": int(hit["rows"].sum())}
     if not tables:
         return pd.DataFrame(columns=cols), prov
