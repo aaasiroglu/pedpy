@@ -1,5 +1,6 @@
 <meta charset="utf-8">
 <title>pedx Caferağa</title>
+<meta name="claude:search" content="A Turkish-language thesis app for Positive Energy Districts (PED) built from global open data. Visitors explore a world map of candidate sites, validation of real PED sites against city controls, a hexagon energy-balance map of a district, data sources and the thesis plan. It looks like a survey-sheet web app with map panels, tables and charts, similar to an urban analytics dashboard or research atlas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>/*LEAFLET_CSS*/.act .kpis{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
@@ -124,7 +125,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <header class="bar">
   <div class="brand"><b>pedx</b><span>Açık Kentsel Zekâ · küresel açık veriyle PED karar destek sistemi</span></div>
   <nav class="views" aria-label="Bölümler">
-    <a href="#hikaye">Hikâye</a><a href="#mvp">PED Haritası</a><a href="#kriter">Kriterler ve SHAP</a><a href="#veri">Veri ve yöntem</a><a href="#tez">Tez planı</a><a href="#kaynakca">Kaynakça</a><span class="navsep" aria-hidden="true" style="opacity:.45;padding:0 6px">Ekler:</span><a href="#ajan">Ajan</a><a href="#sunum">Sunum</a><a href="#kapsam">Kapsam</a><a href="#mimari">Mimari ve adımlar</a>
+    <a href="#hikaye">Hikâye</a><a href="#mvp">PED Haritası</a><a href="#dogrulama">Doğrulama</a><a href="#kadikoy">Kadıköy</a><a href="#kriter">Kriterler ve SHAP</a><a href="#veri">Veri ve yöntem</a><a href="#tez">Tez planı</a><a href="#kaynakca">Kaynakça</a><span class="navsep" aria-hidden="true" style="opacity:.45;padding:0 6px">Ekler:</span><a href="#ajan">Ajan</a><a href="#sunum">Sunum</a><a href="#kapsam">Kapsam</a><a href="#mimari">Mimari ve adımlar</a>
   </nav>
 </header>
 
@@ -543,9 +544,71 @@ button:disabled{opacity:.45;cursor:not-allowed}
  </div>
 </section>
 
+<!-- ================================================================ DOĞRULAMA (Aralık 2026; docs/33, 34) -->
+<section class="view" id="v-dogrulama" hidden>
+ <div class="doc">
+  <div class="sheet title-block">
+   <div class="eyebrow">Gerçek PED sahalarına karşı doğrulama · 16 Aralık 2026</div>
+   <h1>PED beyan eden sahaların enerji dengesi, kentlerinin sıradan yerleşik alanlarından yüksek</h1>
+   <p id="dg-lead"></p>
+   <div class="kpis" id="dg-kpis"></div>
+  </div>
+  <div class="sheet">
+   <h2>Sahalar haritada</h2>
+   <p class="note">Gri noktalar birleşik PED envanterindeki koordinatlı sahalar; büyük noktalar çekirdek doğrulama kümesi. Renk, sahanın iki nüfus haritasında da kentinin medyanının üstünde kalıp kalmadığını gösterir. Bir noktaya tıklayınca ayrıntı açılır.</p>
+   <div id="dgmap" style="height:460px;border:1px solid var(--rule);border-radius:6px;background:var(--mapbg)"></div>
+  </div>
+  <div class="sheet">
+   <h2>Saha başına kent içi yüzdelik: iki nüfus haritası</h2>
+   <p class="note">Yüzdelik, sahanın dengesinin kendi kentinden seçilen 30 rastgele yerleşik kontrol noktasına göre sırasıdır. 0,5 çizgisinin sağı medyanın üstüdür. Çizginin uzunluğu sonucun nüfus haritasına ne kadar bağlı olduğunu gösterir.</p>
+   <div id="dg-chart" style="overflow-x:auto"></div>
+  </div>
+  <div class="sheet"><h2>Sahalar</h2><div class="tbl" id="dg-table"></div></div>
+  <div class="sheet">
+   <h2>Okuma notları</h2>
+   <ul>
+    <li><b>En hassas girdi nüfus haritası.</b> GHS-POP, 21 ortak sahanın 8'inde saha diskine HRSL'den 1,5 kattan fazla insan koyuyor; bu sahaların çoğu yeni gelişim ya da büyük ticari yapılı alan. Hangi haritanın doğru olduğu ancak resmî ızgara nüfusuyla sınanabilir.</li>
+    <li><b>Talep ülke sabitidir.</b> Kent içinde talep ve FV verimi sabit olduğu için yüzdelik sırası bunlardan etkilenmez; mutlak denge değerleri etkilenir.</li>
+    <li><b>"Doğrulanmış PED" ifadesi kullanılmıyor.</b> Referans kaynaklar PED beyanını kaydeder; hiçbiri yıllık enerji fazlasını ölçerek doğrulamaz.</li>
+    <li>Değerlendirilemeyen sahalar: Stor-Elvdal (kırsal kampüs, kontrol alanı yok) ve HRSL'de Võru (nüfus verisinde yerel boşluk; GHS-POP ile değerlendirilebildi).</li>
+   </ul>
+   <p class="note">Kaynak: docs/33, docs/34 · betik <span class="mono">scripts/validate_core_set.py</span> (<span class="mono">--pop ghspop</span>) · sabit tohum 20261108.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ================================================================ KADIKÖY H3 r9 (Aralık 2026; docs/35, 36) -->
+<section class="view" id="v-kadikoy" hidden>
+ <div class="doc">
+  <div class="sheet title-block">
+   <div class="eyebrow">İlk PED haritası denemesi · ön sonuç</div>
+   <h1>Kadıköy'de nüfusun yaklaşık dörtte biri enerji dengesi 1'in üstündeki hücrelerde yaşıyor</h1>
+   <p>Her açık veri kaynağı tek bir katman olarak H3 çözünürlük 9 hücrelerine (~10,5 ha) aktarıldı ve aynı tabloda birleştirildi; enerji dengesi bu tablodan hesaplandı.</p>
+   <div class="kpis" id="kd-kpis"></div>
+  </div>
+  <div class="sheet">
+   <h2>Nüfus, bina tabanı ve enerji dengesi</h2>
+   <img id="kd-img" alt="Kadıköy H3 r9: soldan sağa nüfus, bina tabanı ve enerji dengesi haritaları" style="width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fff">
+  </div>
+  <div class="sheet"><h2>Nasıl hesaplandı</h2><div class="tbl" id="kd-method"></div></div>
+  <div class="sheet">
+   <h2>Sınırlılıklar</h2>
+   <ul>
+    <li>Talep yalnızca konut elektriğidir; konut dışı binaların tüketimi henüz yok. Bu, ticari alanlarda dengeyi olduğundan yüksek gösterir.</li>
+    <li>Çatı geometrisi ve gölgelenme hesaba katılmadı. Bir sonraki adım, PVGIS tabanlı tahmini İBB çatı güneş analiziyle hücre düzeyinde karşılaştırmak.</li>
+    <li>HRSL nüfusunun resmî nüfusla farkı ayrıca kontrol edilecek; GHS-POP ile karşılaştırmalı tekrar planlandı.</li>
+   </ul>
+   <p class="note">Kaynak: <span class="mono">scripts/build_hex.py kadikoy --res 9</span> · docs/36 ek bölümü.</p>
+  </div>
+ </div>
+</section>
+
 <!-- ================================================================ VERİ VE YÖNTEM -->
 <section class="view" id="v-veri" hidden>
  <div class="doc">
+  <div class="sheet"><h2>Açık veri bağlantıları <span class="no">16 Aralık 2026</span></h2>
+   <p class="note">Veri tablosundaki her kaynağa kendi erişim yoluyla bağlanıldı ve Caferağa'dan küçük bir örnek indirildi (<span class="mono">scripts/fetch_samples.py</span>, docs/37). Başarısız olanların çoğu ağ hatası (bağlantı sıfırlandı, 429 çok fazla istek); kaynağın kendisiyle ilgili değil.</p>
+   <div class="kpis" id="cn-kpis"></div><div class="tbl" id="cn-table" style="margin-top:12px"></div></div>
   <div class="sheet"><h2>Veri kaynakları ve lisanslar</h2><div class="tbl" id="src"></div></div>
   <div class="sheet"><h2>Parametreler</h2><div class="tbl" id="params"></div></div>
   <div class="sheet"><h2>Doğrulama (G2)</h2><div class="tbl" id="val"></div></div>
