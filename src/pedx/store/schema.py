@@ -108,7 +108,27 @@ HEX = Schema("hex", "1.0", [
     Col("denge", "float", "üretim ÷ talep", required=False, lo=0),
 ], doc="One row per H3 cell; one column per layer quantity (pedx.hexgrid)")
 
-SCHEMAS: Dict[str, Schema] = {s.name: s for s in (PED_SITES, BUILDINGS, BLOCKS, HEX)}
+PED_BOUNDARIES = Schema("ped_boundaries", "1.0", [
+    Col("site_id", "str", nullable=False, unique=True, doc="same id as ped_sites"),
+    Col("name", "str", nullable=False),
+    Col("boundary_class", "str", nullable=False, allowed=("A", "B", "C", "none"),
+        doc="A: the polygon is the site; B: approximate site boundary; C: larger unit containing the site; none: no open polygon"),
+    Col("role", "str", allowed=("site", "context")),
+    Col("source", "str"),
+    Col("source_id", "str", doc="OSM element(s), e.g. W972283013; Overture record ids keep the OSM id"),
+    Col("osm_tag", "str"),
+    Col("polygon_ha", "float", "ha", lo=0),
+    Col("declared_ha", "float", "ha", lo=0),
+    Col("area_ratio", "float", "", lo=0),
+    Col("point_distance_m", "float", "m", lo=0, doc="inventory point to polygon; 0 = inside"),
+    Col("name_match", "bool"),
+    Col("point_inside", "bool", doc="inside or within 100 m"),
+    Col("area_match", "bool", doc="0.5–2 × declared area; empty when no area is declared"),
+    Col("coord_suspect", "bool", nullable=False),
+    Col("note", "str", nullable=False),
+], doc="Reference boundaries of the core validation set (K-077, docs/38); polygons in ped_boundaries.geojson")
+
+SCHEMAS: Dict[str, Schema] = {s.name: s for s in (PED_SITES, BUILDINGS, BLOCKS, HEX, PED_BOUNDARIES)}
 
 
 def _kind_ok(s: pd.Series, kind: str) -> bool:

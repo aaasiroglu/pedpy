@@ -1,4 +1,52 @@
 {
+ "inventory/ped_boundaries": {
+  "file": "data/inventory/ped_boundaries.csv",
+  "schema": "ped_boundaries",
+  "schema_version": "1.0",
+  "rows": 23,
+  "sha256": "8fa598a0a7fb08b2f6974467a1f1ff8b1a0e952c099024f1b06d68670cb9ef00",
+  "bytes": 5727,
+  "created_utc": "2026-12-22T06:54:16Z",
+  "code": "12001ce+dirty",
+  "inputs": [
+   {
+    "source": "openstreetmap_nominatim",
+    "detail": "lookup by OSM id, polygon_geojson",
+    "licence": "ODbL 1.0"
+   },
+   {
+    "source": "overture_maps",
+    "detail": "base/land_use and divisions/division_area, release 2026-12-16.0",
+    "licence": "ODbL 1.0"
+   },
+   {
+    "source": "inventory/ped_sites",
+    "file": "data/inventory/ped_sites.csv"
+   }
+  ],
+  "params": {
+   "near_m": 100,
+   "area_ok": [
+    0.5,
+    2.0
+   ],
+   "suspect_m": 1000,
+   "part_max_m": 2000,
+   "geometry_file": "data/inventory/ped_boundaries.geojson"
+  },
+  "stats": {
+   "by_class": {
+    "C": 7,
+    "A": 6,
+    "B": 5,
+    "none": 5
+   },
+   "coord_suspect": [
+    "PEDDB-2932",
+    "PEDDB-3020"
+   ]
+  }
+ },
  "inventory/ped_sites": {
   "file": "data/inventory/ped_sites.csv",
   "schema": "ped_sites",

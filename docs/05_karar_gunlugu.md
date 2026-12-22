@@ -648,6 +648,14 @@ Durumlar: `Önerildi` · `Kabul` · `Reddedildi` · `Değiştirildi (K-xxx)`.
 - **Ek düzeltme:** GHSL döşeme ızgarasının başlangıcı düzeltildi (89,0996 °K / 180,0079 °B); Fornebu ve Paterna yanlış döşemeden okunuyordu.
 - **Durum:** Kabul
 
+### K-077: Çekirdek doğrulama sahalarına açık veriden sınır
+- **Bağlam:** Envanterde her PED tek nokta; birinci ve dördüncü araştırma soruları referans sınır gerektiriyor.
+- **Karar (`docs/38`):** Her saha için OSM'de (Nominatim, Overture arazi kullanımı ve idari bölümler) proje ya da mahalle adını taşıyan poligon elle seçildi. Ad, konum ve alan uyumu otomatik kontrol ediliyor; sınıflar A (saha), B (yaklaşık saha), C (bağlam), yok. Çıktı `data/inventory/ped_boundaries.*`, şema `ped_boundaries`.
+- **Bulgu:** 23 sahanın 11'inde sahayı gösteren açık poligon var (A 6, B 5); 7'sinde yalnız bağlam (C), 5'inde hiçbir poligon yok. Buiksloterham'ın envanter noktası 2,2 km yanlış (Amsterdam merkezi), Măgurele'ninki şüpheli. PED-DB'de sınır "coğrafi", "işlevsel" ve "sanal" olarak üç anlamda kullanılıyor.
+- **Ek düzeltme:** Overture eski sürümleri S3'ten siliyor; sabit sürüm 2026-12-16.0'a güncellendi, sürüm kaldırıldığında en yenisine geçen yedek eklendi.
+- **Sonraki adım:** C ve "yok" sınıfındaki 12 saha proje belgelerinden QGIS'te sayısallaştırılacak; Buiksloterham koordinatı düzeltilip doğrulama yeniden çalıştırılacak.
+- **Durum:** Kabul
+
 ### K-009: Geliştirme, plan onaylanana kadar durduruldu
 - **Bağlam:** Kullanıcı "geliştirme yapmadan önce planlama" istedi.
 - **Karar:** Plan sohbetinden önce yazılan taslak kod dosyaları (`src/pedpy/_stats.py`, `energy/load_match.py`, `energy/records.py`, `mcdm/criteria.py`) kaybolmasın diye **"taslak" etiketiyle** commit edildi. Henüz paket hâline gelmediler (`__init__.py` ve `pyproject.toml` yok) ve test edilmediler. Plan onayından sonra Faz 2'de gözden geçirilip kullanılacaklar.
