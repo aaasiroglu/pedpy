@@ -1,0 +1,55 @@
+{
+ "selection": "dogrulama_cekirdek",
+ "n_sites": 21,
+ "n_controls_per_site": 30,
+ "seed": 20261108,
+ "sites_above_median": 19,
+ "auc": 0.806,
+ "auc_ci95": [
+  0.697,
+  0.897
+ ],
+ "sign_test_p_one_sided": 0.000110626220703125,
+ "auc_density_matched": 0.793,
+ "n_density_matched": 17,
+ "auc_density_matched_ci95": [
+  0.678,
+  0.893
+ ],
+ "by_structure": {
+  "existing": {
+   "mean": NaN,
+   "count": 0
+  },
+  "mixed": {
+   "mean": 0.733,
+   "count": 11
+  },
+  "new": {
+   "mean": 0.889,
+   "count": 6
+  },
+  "unknown": {
+   "mean": 0.883,
+   "count": 4
+  }
+ },
+ "sites_with_few_controls": [
+  "PEDDB-2620",
+  "PEDDB-3031"
+ ],
+ "previous_16": {
+  "auc": 0.823,
+  "sites_above_median": 16,
+  "auc_density_matched": 0.789
+ },
+ "parameters": {
+  "roof_utilization": 0.26,
+  "module_efficiency": 0.2,
+  "disc_k": 2,
+  "h3_resolution": 10,
+  "window_km": 16,
+  "control_min_hrsl": 20,
+  "control_min_distance_km": 1.5
+ }
+}

@@ -1,0 +1,50 @@
+katman,id,veri,erisim,sunucu,status,bytes,sure_s,note,files
+Bina,overture_buildings,Overture Maps buildings,S3 GeoParquet,overturemaps-us-west-2 (S3),ok,212727,3.3,1808 kayıt; sürüm 2026-10-21.0,data/samples/overture_buildings/sample.parquet
+Bina,osm_buildings,OpenStreetMap binaları,Overpass API,overpass-api.de,basarisiz,0,4.8,URLError: <urlopen error [Errno 104] Connection reset by peer>,
+Bina,osm_geofabrik,OpenStreetMap ülke dosyası,Doğrudan dosya,download.geofabrik.de,basarisiz,0,5.2,URLError: <urlopen error [Errno 104] Connection reset by peer>,
+Bina,ghs_built_s,JRC GHS-BUILT-S (toplam ve konut dışı),Doğrudan dosya (döşeme),jeodpp.jrc.ec.europa.eu,erisim,0,0.8,HTTP 200; İstanbul döşemesi 32 MB (tam indirme: make prepare),
+Bina,ghs_built_v,JRC GHS-BUILT-V,Doğrudan dosya (döşeme),jeodpp.jrc.ec.europa.eu,erisim,0,0.5,HTTP 200; İstanbul döşemesi 43 MB (tam indirme: make prepare),
+Bina,ghs_built_h,JRC GHS-BUILT-H,Doğrudan dosya (döşeme),jeodpp.jrc.ec.europa.eu,erisim,0,9.9,HTTP 200; İstanbul döşemesi 77 MB (tam indirme: make prepare),
+Bina,ms_buildings,Microsoft Global ML Building Footprints,Doğrudan dosya (bağlantı listesi),minedbuildings.z5.web.core.windows.net,ok,61561,1.1,Türkiye için 266 parça bağlantısı,data/samples/ms_buildings/turkiye_links.csv
+Bina,globalbuildingatlas,TUM GlobalBuildingAtlas,Hugging Face API,huggingface.co,erisim,0,0.2,Hugging Face: 1850 dosya; lisans etiketi cc-by-nc-4.0,
+Bina,eubucco,EUBUCCO (AB bina stoku),Zenodo API,zenodo.org,erisim,0,10.5,EUBUCCO; 31 dosya; lisans other-closed,
+Bina,google_open_buildings,Google Open Buildings 2.5D,—,—,atlandi,0,0.0,Avrupa ve Türkiye'yi kapsamıyor (listeden çıkarıldı),
+Nüfus,meta_hrsl,Meta HRSL,S3 COG,dataforgood-fb-data.s3.amazonaws.com,ok,1181,1.6,"52 H3 r10 hücresi, 21678 kişi",data/samples/meta_hrsl/sample_h3r10.csv
+Nüfus,ghs_pop,JRC GHS-POP,Doğrudan dosya (döşeme),jeodpp.jrc.ec.europa.eu,erisim,0,7.2,HTTP 200; İstanbul döşemesi 121 MB (tam indirme: make prepare),
+Nüfus,worldpop,"WorldPop 2020 (constrained, BM düzeltmeli)",Doğrudan dosya,data.worldpop.org,basarisiz,0,0.6,RemoteDisconnected: Remote end closed connection without response,
+Enerji,pvgis,EU JRC PVGIS 5.3,REST API,re.jrc.ec.europa.eu,ok,5202,0.9,yıllık 1198 kWh/kWp,data/samples/pvgis/pvcalc.json
+Enerji,unsd,UNdata (konut elektriği),Web tablosu,data.un.org,ok,3203,0.8,"Türkiye konut elektriği, 36 yıl (son 2025)",data/samples/unsd/turkiye_konut_elektrigi.csv
+Enerji,owid,Our World in Data (enerji),Doğrudan dosya (CSV),raw.githubusercontent.com,ok,2828,0.4,tam tablo 9.2 MB; Türkiye satırları kaydedildi,data/samples/owid/turkiye.csv
+Enerji,global_solar_atlas,Global Solar Atlas,REST API,api.globalsolaratlas.info,ok,2734,1.2,"PVOUT 1386 kWh/kWp, GHI 1509 kWh/m²",data/samples/global_solar_atlas/lta.json
+Enerji,chen2022,Chen vd. (2022) elektrik tüketimi,figshare API,api.figshare.com,erisim,0,0.5,figshare: sonuç yok,
+Enerji,kruitwagen2021,Kruitwagen vd. (2021) küresel FV tesis envanteri,Zenodo API,zenodo.org,erisim,0,23.4,A global inventory of solar photovoltaic generating units - ; 8 dosya; lisans cc-by-4.0,
+Enerji,hotmaps_load_profiles,Hotmaps saatlik yük profilleri,GitLab API,gitlab.com,erisim,0,1.2,"24 Hotmaps yük profili deposu: load_profile_tertiary_shw_and_heating_yearlong_2010, load_profile_electricity_residual_load_electricity_yearlong_2014_2015_2016_2017, load_profile_electricity_demand_yearlong_2014_2015_2016_2017, load_profile_electricity_wind_on__wind_off__solar_yearlong_2014_2015_2016_2017",
+Enerji,joshi2021,Joshi vd. (2021) çatı FV potansiyeli,—,—,atlandi,0,0.0,Açık indirme bağlantısı bulunamadı,
+İklim,era5_openmeteo,ERA5 (Open-Meteo),REST API,archive-api.open-meteo.com,basarisiz,0,0.8,HTTPError: HTTP Error 429: Too Many Requests,
+Uydu,sentinel2,Sentinel-2 L2A,STAC + COG,earth-search.aws.element84.com,ok,2315,2.7,62 hücre; sahne S2B_35TPF_20230726_0_L2A,data/samples/sentinel2/ndvi_ndbi_h3r10.csv
+Uydu,landsat,Landsat 8/9 C2 L2,STAC + COG,planetarycomputer.microsoft.com,ok,1611,4.5,59 hücre,data/samples/landsat/lst_h3r10.csv
+Uydu,worldcover,ESA WorldCover 2021,S3 COG,esa-worldcover.s3.eu-central-1.amazonaws.com,ok,2587,1.1,61 hücre,data/samples/worldcover/landcover_h3r10.csv
+Uydu,copernicus_dem,Copernicus DEM GLO-30,S3 COG,copernicus-dem-30m.s3.amazonaws.com,ok,1872,1.3,58 hücre,data/samples/copernicus_dem/dem_h3r10.csv
+Uydu,nasadem,NASADEM,STAC (Planetary Computer),planetarycomputer.microsoft.com,ok,23,0.5,1 STAC öğesi (Planetary Computer),data/samples/nasadem/stac_items.json
+Uydu,alphaearth,Google AlphaEarth Satellite Embedding,GCS kovası,storage.googleapis.com,erisim,0,0.1,GCS kovası listelendi: 3 nesne,
+İşlev,overture_places,Overture places,S3 GeoParquet,overturemaps-us-west-2 (S3),ok,232653,3.4,2865 kayıt; sürüm 2026-10-21.0,data/samples/overture_places/sample.parquet
+İşlev,osm_poi,OpenStreetMap POI,Overpass API,overpass-api.de,basarisiz,0,4.8,URLError: <urlopen error [Errno 104] Connection reset by peer>,
+İşlev,overture_land_use,Overture land_use,S3 GeoParquet,overturemaps-us-west-2 (S3),ok,761794,3.0,194 kayıt; sürüm 2026-10-21.0,data/samples/overture_land_use/sample.parquet
+İşlev,overture_infrastructure,Overture infrastructure,S3 GeoParquet,overturemaps-us-west-2 (S3),ok,33846,4.1,191 kayıt; sürüm 2026-10-21.0,data/samples/overture_infrastructure/sample.parquet
+İşlev,wikidata,Wikidata,SPARQL,query.wikidata.org,ok,3812,0.3,127 Wikidata öğesi,data/samples/wikidata/items.csv
+İşlev,wikimedia_commons,Wikimedia Commons,REST API,commons.wikimedia.org,ok,5363,153.2,250 coğrafi etiketli dosya,data/samples/wikimedia_commons/photos.csv
+İşlev,wikipedia,Wikipedia,REST API,en.wikipedia.org,basarisiz,0,0.1,HTTPError: HTTP Error 429: Too Many Requests,
+Ulaşım,overture_transportation,Overture transportation,S3 GeoParquet,overturemaps-us-west-2 (S3),ok,110985,6.6,436 kayıt; sürüm 2026-10-21.0,data/samples/overture_transportation/sample.parquet
+Ulaşım,osm_roads,OpenStreetMap yol ağı,Overpass API,overpass-api.de,basarisiz,0,4.8,URLError: <urlopen error [Errno 104] Connection reset by peer>,
+Ulaşım,mobilitydatabase_gtfs,MobilityDatabase (GTFS),REST API (hesap anahtarı),api.mobilitydatabase.org,atlandi,0,0.0,Ücretsiz hesap anahtarı gerekiyor; bağlantı kurulmadı,
+Sınır,osm_admin,OSM idari sınırlar (Nominatim),REST API,nominatim.openstreetmap.org,ok,8830,0.4,1 sınır poligonu,data/samples/osm_admin/caferaga.geojson
+Sınır,overture_divisions,Overture divisions,S3 GeoParquet,overturemaps-us-west-2 (S3),ok,8256539,6.1,11 kayıt; sürüm 2026-10-21.0,data/samples/overture_divisions/sample.parquet
+Sınır,h3,Uber H3,Yerel kütüphane,—,ok,133,0.0,7 H3 r9 hücresi (yerel kütüphane),data/samples/h3/cells_r9.json
+Sınır,ghs_ucdb_fua_smod,"GHS Urban Centre, FUA, SMOD",Doğrudan dosya,jeodpp.jrc.ec.europa.eu,erisim,0,0.9,HTTP 200,
+Risk,kummu2018,Kummu vd. (2018) GSYH ve İGE,Dryad API,datadryad.org,basarisiz,0,0.2,HTTPError: HTTP Error 403: Forbidden,
+Risk,glofas_flood,JRC GloFAS/CEMS taşkın tehlikesi,Doğrudan dosya,jeodpp.jrc.ec.europa.eu,erisim,0,1.0,HTTP 200,
+Risk,gem_seismic,GEM Global Seismic Hazard Map,—,globalquakemodel.org,atlandi,0,0.0,Yalnız ticari olmayan kullanım (CC BY-NC-SA); ağ izni eklenmedi,
+Risk,gdelt,GDELT,—,data.gdeltproject.org,atlandi,0,0.0,Tez çekirdeği dışında; ağ izni eklenmedi,
+Referans,ped_database,PED veri tabanı,WordPress REST API,peddatabase.dutpartnership.eu,ok,4031,1.0,toplam 114 saha kaydı,data/samples/ped_database/case_studies_sample.json
+Referans,ped_booklet,JPI UE PED Booklet 2020,Doğrudan dosya (PDF),jpi-urbaneurope.eu,erisim,0,0.8,HTTP 200; dosya 9.9 MB,
+Referans,annex83,IEA EBC Annex 83 raporları,Web sayfası,annex83.iea-ebc.org,erisim,0,0.6,HTTP 200,
